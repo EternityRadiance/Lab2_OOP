@@ -1,0 +1,343 @@
+\documentclass[oneside,a4paper,14pt]{extarticle}
+\usepackage[T1,T2A]{fontenc}
+\usepackage[a4paper,
+letterpaper,top=20mm,bottom=20mm,
+left=30mm,right=10mm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{textcomp}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{mwe}
+\usepackage{pdfpages}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{multirow}
+\usepackage{rotating}
+\usepackage{wrapfig}
+\usepackage{caption}
+\usepackage{comment}
+\usepackage{listings}
+\usepackage{amsfonts}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{afterpage}
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage[all]{xy}
+\usepackage[breaklinks]{hyperref}
+\usepackage{titlesec}
+
+\captionsetup[figure]{name = {Рисунок}, labelsep=endash}
+\titleformat{\section}{\normalsize\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+\renewcommand\baselinestretch{1.33}\normalsize
+\setlength{\parindent}{1.25cm}
+
+\lstset{
+    frame=tb,
+    extendedchars=false,
+    inputencoding=utf8,
+    numbers=left,
+    language=C++,
+    aboveskip=3mm,
+    belowskip=3mm,
+    showstringspaces=false,
+    basicstyle=\normalsize\ttfamily,
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=fullflexible,
+    tabsize=2,
+    keepspaces=true,
+    linewidth=\linewidth
+}
+
+\newcounter{imgcnt}
+\setcounter{imgcnt}{1}
+
+\begin{document}
+\pagestyle{empty}
+\begin{center}
+    {МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ \\
+    Федеральное государственное бюджетное образовательное учреждение высшего образования \\
+    «Вятский государственный университет» (ФГБОУ ВО «ВятГУ») \\
+    Факультет автоматики и вычислительной техники \\
+    Кафедра электронных вычислительных машин \\ }
+
+    \vspace*{35mm}
+
+    {«Технологии Web-программирования» \\
+    Лабораторная работа №2 \\
+    «Разработка приложения с графическим интерфейсом и хранением данных в БД» }
+\end{center}
+
+\vspace*{35mm}
+       Выполнил студент группы ИВТб-2307-06-00 \hspace*{1mm} \underline{\hspace{10mm}} /Фофанов А.С./  \\
+       \hspace*{12mm}Проверил преподаватель \hspace*{44mm} \underline{\hspace{10mm}} /Шмакова Н.А./ \\
+
+\begin{center}
+    \vspace*{35mm}
+    \large{Киров \\
+    2026}
+\end{center}
+
+\newpage
+\pagestyle{plain}
+\setcounter{page}{2}
+
+\section*{\normalsize Цель работы}
+Разработать приложение с графическим интерфейсом пользователя (Windows Forms) для управления иерархией классов игрового снаряжения с сохранением данных в реляционной базе данных.
+
+\section*{\normalsize Задание}
+\begin{enumerate}
+    \item На основе согласованной в первой лабораторной работе предметной области разработать приложение с графическим интерфейсом;
+    \item Сохранять информацию об объектах предметной области в базе данных;
+    \item Реализовать все требования первой лабораторной работы (абстрактный базовый класс, наследование, инкапсуляцию через геттеры/сеттеры);
+    \item Реализовать основные CRUD-операции (Create, Read, Update, Delete) для каждого типа объектов;
+    \item Сохранить все методы классов, разработанные в первой работе.
+\end{enumerate}
+
+\section*{\normalsize Требования к реализации}
+\begin{enumerate}
+    \item Базовый класс должен быть абстрактным;
+    \item Классы-наследники должны иметь не менее трёх конструкторов;
+    \item Доступ к полям классов осуществляется только через геттеры/сеттеры;
+    \item Для хранения данных используется база данных (SQLite);
+    \item Данные не хранятся в одной таблице — для каждого класса своя таблица;
+    \item Реализованы операции добавления, просмотра, изменения и удаления записей;
+    \item Графический интерфейс реализован с помощью Windows Forms.
+\end{enumerate}
+
+\newpage
+\section*{\normalsize Ход работы}
+
+\subsection*{Архитектура приложения}
+Приложение построено без использования сторонних фреймворков. Модель представлена иерархией классов(\texttt{Equipment}, \texttt{Weapon}, \texttt{Armor}, \texttt{Rifles}, \texttt{Magic}). Представление реализовано в виде Windows Forms. Управление данными осуществляется через статический класс \texttt{DatabaseHelper}, который выполняет роль контроллера доступа к базе данных.
+
+\subsection*{Диаграмма классов}
+На рисунке \ref{fig:class_diagram} представлена полная диаграмма классов разработанного приложения, включая классы предметной области, классы работы с БД и классы формы.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{1.png}
+    \caption{Диаграмма классов приложения}
+    \label{fig:class_diagram}
+\end{figure}
+
+\subsection*{Иерархия классов предметной области}
+Вся иерархия классов, разработанная в первой лабораторной работе, сохранена и дополнена методами для работы с БД (фактически, классы остались без изменений, так как вся логика работы с БД вынесена в отдельный класс).
+
+\subsubsection*{Абстрактный класс \texttt{Equipment}}
+\begin{itemize}
+    \item \textbf{Поля}: \texttt{name} (string), \texttt{price} (int)
+    \item \textbf{Методы}: \texttt{getName()}, \texttt{setName()}, \texttt{getPrice()}, \texttt{setPrice()}, \texttt{buyItem()}, \texttt{sellItem()}, \texttt{equipItem()}, \texttt{showStats()} (абстрактный)
+\end{itemize}
+
+\subsubsection*{Класс \texttt{Weapon} (наследник \texttt{Equipment})}
+\begin{itemize}
+    \item \textbf{Поля}: \texttt{type} (string), \texttt{damage} (int)
+    \item \textbf{Конструкторы}: 3 конструктора (по умолчанию, с параметрами, без типа)
+    \item \textbf{Методы}: \texttt{getType()}, \texttt{setType()}, \texttt{getDamage()}, \texttt{setDamage()}, \texttt{showStats()} (переопределён)
+\end{itemize}
+
+\subsubsection*{Класс \texttt{Armor} (наследник \texttt{Equipment})}
+\begin{itemize}
+    \item \textbf{Поля}: \texttt{type} (string), \texttt{protectionPoints} (int)
+    \item \textbf{Конструкторы}: 3 конструктора
+    \item \textbf{Методы}: \texttt{getType()}, \texttt{setType()}, \texttt{getProtectionPoints()}, \texttt{setProtectionPoints()}, \texttt{showStats()} (переопределён)
+\end{itemize}
+
+\subsubsection*{Класс \texttt{Rifles} (наследник \texttt{Weapon})}
+\begin{itemize}
+    \item \textbf{Поля}: \texttt{ammo} (int), \texttt{maxAmmo} (int)
+    \item \textbf{Конструкторы}: 3 конструктора
+    \item \textbf{Методы}: \texttt{reload()}, \texttt{shoot()}, \texttt{unload()}, \texttt{showStats()} (переопределён)
+\end{itemize}
+
+\subsubsection*{Класс \texttt{Magic} (наследник \texttt{Weapon})}
+\begin{itemize}
+    \item \textbf{Поля}: \texttt{manaCost} (int), \texttt{learnedSpells} (List<string>)
+    \item \textbf{Конструкторы}: 3 конструктора
+    \item \textbf{Методы}: \texttt{learnSpell()}, \texttt{castSpell()}, \texttt{showLearnedSpells()}, \texttt{showStats()} (переопределён)
+\end{itemize}
+
+\subsection*{Классы для работы с базой данных}
+\subsubsection*{Класс \texttt{DatabaseHelper}}
+Статический класс, предоставляющий методы для инициализации базы данных и выполнения CRUD-операций.
+
+\textbf{Методы:}
+\begin{itemize}
+    \item \texttt{InitializeDatabase()} — создаёт таблицы, если они не существуют;
+    \item \texttt{WeaponExists()}, \texttt{ArmorExists()}, \texttt{RifleExists()}, \texttt{MagicExists()}, \texttt{SpellExistsForMagic()} — проверки уникальности имен;
+    \item \texttt{GetWeapons()}, \texttt{GetArmors()}, \texttt{GetRifles()}, \texttt{GetMagics()} — получение списков объектов;
+    \item \texttt{AddWeapon()}, \texttt{AddArmor()}, \texttt{AddRifle()}, \texttt{AddMagic()} — добавление записей;
+    \item \texttt{UpdateWeapon()}, \texttt{UpdateArmor()}, \texttt{UpdateRifle()}, \texttt{UpdateMagic()} — обновление записей;
+    \item \texttt{DeleteWeapon()}, \texttt{DeleteArmor()}, \texttt{DeleteRifle()}, \texttt{DeleteMagic()} — удаление записей;
+    \item \texttt{UpdateQuantity()} — изменение количества предметов;
+    \item \texttt{AddSpell()}, \texttt{DeleteSpell()}, \texttt{GetSpells()} — управление заклинаниями.
+\end{itemize}
+
+\subsection*{Классы графического интерфейса}
+\subsubsection*{Класс \texttt{Form1}} — главная форма приложения. Содержит:
+\begin{itemize}
+    \item \texttt{TabControl} с четырьмя вкладками (Оружие, Броня, Винтовки, Магия);
+    \item \texttt{DataGridView} для отображения данных каждой категории;
+    \item \texttt{TextBox}, \texttt{NumericUpDown}, \texttt{Button} для ввода данных и выполнения операций;
+    \item Методы для загрузки данных (\texttt{LoadWeapons()}, \texttt{LoadArmors()}, \texttt{LoadRifles()}, \texttt{LoadMagics()}, \texttt{LoadSpells()});
+    \item Обработчики событий для кнопок (Add, Update, Delete, Buy, Sell, Equip, Shoot, Reload, Learn spell, Cast spell).
+\end{itemize}
+
+\subsubsection*{Класс \texttt{SellPriceDialog}} — статический вспомогательный класс, отображающий диалоговое окно для ввода цены продажи.
+
+\subsection*{Структура базы данных}
+База данных \texttt{equipment.db} создаётся автоматически при запуске приложения. Она содержит следующие таблицы:
+
+\begin{table}[H]
+\centering
+\caption{Таблицы базы данных}
+\begin{tabular}{|p{4cm}|p{10cm}|}
+\hline
+\textbf{Таблица} & \textbf{Поля} \\
+\hline
+Weapons & Id (PK), Name, Type, Damage, Price, Quantity \\
+\hline
+Armors & Id (PK), Name, Type, ProtectionPoints, Price, Quantity \\
+\hline
+Rifles & Id (PK), Name, Type, MaxAmmo, Ammo, Price, Quantity \\
+\hline
+Magics & Id (PK), Name, ManaCost, Price, Quantity \\
+\hline
+MagicSpells & Id (PK), MagicId (FK), SpellName \\
+\hline
+\end{tabular}
+\label{tab:database}
+\end{table}
+
+Связь между таблицами: \texttt{MagicSpells.MagicId} ссылается на \texttt{Magics.Id} с каскадным удалением (\texttt{ON DELETE CASCADE}).
+
+\subsection*{Подключение к базе данных}
+Для работы с базой данных используется пакет \texttt{Microsoft.Data.Sqlite}. Строка подключения: \texttt{DataSource=equipment.db}. 
+
+При первом запуске приложения метод \texttt{DatabaseHelper.InitializeDatabase()} создаёт все необходимые таблицы, если они ещё не существуют. Для каждой таблицы также добавляется колонка \texttt{Quantity} (если её нет) с помощью \texttt{ALTER TABLE}.
+
+Все операции с БД обёрнуты в блоки \texttt{using}, что гарантирует корректное освобождение ресурсов.
+
+\subsection*{Реализация CRUD-операций}
+Для каждого типа объектов реализованы все основные операции:
+
+\begin{itemize}
+    \item \textbf{Create}: при нажатии кнопки «Добавить» создаётся объект соответствующего класса и сохраняется в БД через \texttt{DatabaseHelper.Add...()};
+    \item \textbf{Read}: при загрузке вкладки или нажатии кнопки «Обновить» данные читаются из БД методами \texttt{Get...()} и отображаются в \texttt{DataGridView};
+    \item \textbf{Update}: при выборе записи и нажатии «Изменить» поля формы заполняются, после подтверждения вызывается \texttt{Update...()};
+    \item \textbf{Delete}: при выборе записи и нажатии «Удалить» запись удаляется из БД методом \texttt{Delete...()}.
+\end{itemize}
+
+\subsection*{Дополнительная функциональность}
+\begin{itemize}
+    \item \textbf{Учёт количества}: реализована операция покупки / продажи предметов с обновлением количества;
+    \item \textbf{Экипировка}: кнопка «Экипировать» выводит сообщение об экипировке выбранного предмета;
+    \item \textbf{Стрельба и перезарядка}: для винтовок реализованы методы \texttt{shoot()} и \texttt{reload()};
+    \item \textbf{Магия}: для магического оружия реализовано изучение заклинаний, их отображение и применение;
+    \item \textbf{Проверка уникальности}: все операции добавления и изменения проверяют, что предмет с таким именем уже существует;
+    \item \textbf{Пользовательские диалоги}: используется собственный диалог \texttt{SellPriceDialog} для ввода цены продажи.
+\end{itemize}
+
+\subsection*{Листинг основных методов}
+Ниже представлены ключевые фрагменты кода, демонстрирующие работу с БД и GUI.
+
+\begin{lstlisting}[caption=Инициализация базы данных (DatabaseHelper.cs), label=code:init]
+public static void InitializeDatabase()
+{
+    using var conn = new SqliteConnection(ConnectionString);
+    conn.Open();
+    var cmd = conn.CreateCommand();
+    cmd.CommandText = @"
+        CREATE TABLE IF NOT EXISTS Weapons (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            Name TEXT NOT NULL,
+            Type TEXT NOT NULL,
+            Damage INTEGER NOT NULL,
+            Price INTEGER NOT NULL,
+            Quantity INTEGER NOT NULL DEFAULT 0
+        );
+        
+        ...
+    ";
+    cmd.ExecuteNonQuery();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[caption=Добавление оружия (Form1.cs), label=code:add]
+private void btnWeaponAdd_Click(object sender, EventArgs e)
+{
+    string name = txtWeaponName.Text.Trim();
+    string type = txtWeaponType.Text.Trim();
+    int damage = (int)nudWeaponDamage.Value;
+    int price = (int)nudWeaponPrice.Value;
+
+    if (IsEmpty(name, "Название")) return;
+    if (IsEmpty(type, "Тип")) return;
+    if (WarnDuplicate(DatabaseHelper.WeaponExists(name), name)) return;
+
+    Weapon w = new Weapon(name, type, damage);
+    w.setPrice(price);
+    DatabaseHelper.AddWeapon(w);
+    LoadWeapons();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[caption=Полиморфный вызов методов (Form1.cs), label=code:polymorphism]
+// Создание объекта через конструктор класса и сохранение в БД
+Rifles rifle = new Rifles(name, type, maxAmmo);
+rifle.setPrice(price);
+DatabaseHelper.AddRifle(rifle);
+
+// Использование методов класса
+rifle.shoot();
+rifle.reload();
+\end{lstlisting}
+
+\section*{\normalsize Работа приложения}
+На рисунках \ref{fig:app_weapons}---\ref{fig:app_magic} представлены основные окна разработанного приложения.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{2.png}
+    \caption{Вкладка «Оружие»}
+    \label{fig:app_weapons}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{3.png}
+    \caption{Вкладка «Броня»}
+    \label{fig:app_armor}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{4.png}
+    \caption{Вкладка «Винтовки»}
+    \label{fig:app_rifles}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{5.png}
+    \caption{Вкладка «Магия» (с заклинаниями)}
+    \label{fig:app_magic}
+\end{figure}
+
+\section*{\normalsize Вывод}
+В ходе выполнения второй лабораторной работы было разработано приложение с графическим интерфейсом Windows Forms, полностью сохраняющее иерархию классов из первой работы. Все принципы ООП (инкапсуляция, наследование, полиморфизм) соблюдены.
+
+Реализовано хранение данных в базе данных SQLite с нормализованной структурой (отдельные таблицы для каждого класса). Обеспечена полная поддержка CRUD-операций для всех типов сущностей.
+
+Интерфейс приложения интуитивно понятен, позволяет просматривать, добавлять, редактировать, удалять записи, а также выполнять специфические действия (покупка, продажа, экипировка, стрельба, изучение заклинаний). Классы формы и диалогов также отражены на диаграмме классов.
+
+Таким образом, все поставленные задачи выполнены в полном объёме.
+
+\end{document}
