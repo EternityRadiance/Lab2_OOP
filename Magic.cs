@@ -1,26 +1,25 @@
-﻿namespace Lab2
+using System;
+using System.Collections.Generic;
+
+namespace Lab2
 {
     class Magic : Weapon
     {
-        private string name;
         private int manaCost;
         private List<string> learnedSpells = new List<string>();
 
         public Magic() : base("Неизвестное оружие", "Магическое", 0)
         {
-            name = "Неизвестное оружие";
             manaCost = 0;
         }
 
         public Magic(string name, int manaCost) : base(name, "Магическое", 0)
         {
-            this.name = name;
             this.manaCost = manaCost;
         }
 
         public Magic(string name) : base(name, "Магическое", 0)
         {
-            this.name = name;
             this.manaCost = 0;
         }
 
@@ -46,6 +45,7 @@
         {
             Console.WriteLine("Статистика магического оружия: ");
             Console.WriteLine($"Название: {name}");
+            Console.WriteLine($"Тип: {getType()}");
             Console.WriteLine($"Стоимость маны: {manaCost}");
         }
 

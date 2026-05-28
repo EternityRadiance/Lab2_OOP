@@ -1,33 +1,30 @@
-﻿namespace Lab2
+using System;
+
+namespace Lab2
 {
     class Rifles : Weapon
     {
-        private string name;
         private int ammo;
         private int maxAmmo;
 
         public Rifles() : base("Неизвестная винтовка", "Неизвестный тип", 0)
         {
-            name = "Неизвестная винтовка";
             ammo = 0;
             maxAmmo = 0;
         }
 
-        public Rifles(string name, int maxAmmo) : base(name, "Неизвестный тип", 0)
+        public Rifles(string name, int maxAmmo) : base(name, "Огнестрельное", 0)
         {
-            this.name = name;
             this.ammo = maxAmmo;
             this.maxAmmo = maxAmmo;
         }
 
         public Rifles(string name, string type, int maxAmmo) : base(name, type, 0)
         {
-            this.name = name;
             this.ammo = maxAmmo;
             this.maxAmmo = maxAmmo;
         }
 
-        public string getName() => name;
         public int getAmmo() => ammo;
         public int getMaxAmmo() => maxAmmo;
 
@@ -43,7 +40,7 @@
             {
                 ammo--;
                 Console.WriteLine($"{name}: выстрел. Осталось патронов: {ammo}");
-            } 
+            }
             else
             {
                 Console.WriteLine($"{name}: нет патронов. Перезарядите.");
@@ -60,6 +57,7 @@
         {
             Console.WriteLine("Статистика винтовки: ");
             Console.WriteLine($"Название: {name}");
+            Console.WriteLine($"Тип: {getType()}");
             Console.WriteLine($"Патроны: {ammo}/{maxAmmo}");
         }
     }

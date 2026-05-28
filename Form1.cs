@@ -1,202 +1,330 @@
+using System;
+using System.Linq;
+using System.Windows.Forms;
+
 namespace Lab2
 {
     public partial class Form1 : Form
     {
         private int selectedWeaponId = -1;
-        private int selectedArmorId  = -1;
-        private int selectedRifleId  = -1;
-        private int selectedMagicId  = -1;
-        private int selectedSpellId  = -1;
+        private int selectedArmorId = -1;
+        private int selectedRifleId = -1;
+        private int selectedMagicId = -1;
+        private int selectedSpellId = -1;
 
         public Form1()
         {
             InitializeComponent();
             DatabaseHelper.InitializeDatabase();
+            SetupDataGridViews();
             LoadAllTabs();
+            SubscribeEvents();
+            
         }
 
-        // ─── Вспомогательные методы ──────────────────────────────────────────────
-
-        private static bool IsEmpty(string value, string fieldName)
+        private void SetupDataGridViews()
         {
-            if (!string.IsNullOrWhiteSpace(value)) return false;
-            MessageBox.Show($"Поле \"{fieldName}\" не может быть пустым.");
-            return true;
+            // Setup Weapons DataGridView
+            dgvWeapons.Columns.Clear();
+            dgvWeapons.Columns.Add("Id", "Id");
+            dgvWeapons.Columns.Add("Name", "Название");
+            dgvWeapons.Columns.Add("Type", "Тип");
+            dgvWeapons.Columns.Add("Damage", "Урон");
+            dgvWeapons.Columns.Add("Price", "Цена");
+            dgvWeapons.Columns.Add("Quantity", "Кол-во");
+            dgvWeapons.Columns[0].Visible = false;
+            
+            // Setup Armors DataGridView
+            dgvArmors.Columns.Clear();
+            dgvArmors.Columns.Add("Id", "Id");
+            dgvArmors.Columns.Add("Name", "Название");
+            dgvArmors.Columns.Add("Type", "Тип");
+            dgvArmors.Columns.Add("Protection", "Защита");
+            dgvArmors.Columns.Add("Price", "Цена");
+            dgvArmors.Columns.Add("Quantity", "Кол-во");
+            dgvArmors.Columns[0].Visible = false;
+            
+            // Setup Rifles DataGridView
+            dgvRifles.Columns.Clear();
+            dgvRifles.Columns.Add("Id", "Id");
+            dgvRifles.Columns.Add("Name", "Название");
+            dgvRifles.Columns.Add("Type", "Тип");
+            dgvRifles.Columns.Add("MaxAmmo", "Макс. патроны");
+            dgvRifles.Columns.Add("Ammo", "Патроны");
+            dgvRifles.Columns.Add("Price", "Цена");
+            dgvRifles.Columns.Add("Quantity", "Кол-во");
+            dgvRifles.Columns[0].Visible = false;
+            
+            // Setup Magics DataGridView
+            dgvMagics.Columns.Clear();
+            dgvMagics.Columns.Add("Id", "Id");
+            dgvMagics.Columns.Add("Name", "Название");
+            dgvMagics.Columns.Add("ManaCost", "Стоимость маны");
+            dgvMagics.Columns.Add("Price", "Цена");
+            dgvMagics.Columns.Add("Quantity", "Кол-во");
+            dgvMagics.Columns[0].Visible = false;
+            
+            // Setup Spells DataGridView
+            dgvSpells.Columns.Clear();
+            dgvSpells.Columns.Add("Id", "Id");
+            dgvSpells.Columns.Add("SpellName", "Заклинание");
+            dgvSpells.Columns[0].Visible = false;
         }
 
-        private static bool WarnDuplicate(bool exists, string name, string message = "")
+        private void SubscribeEvents()
         {
-            if (!exists) return false;
-            MessageBox.Show(string.IsNullOrEmpty(message)
-                ? $"Предмет с названием \"{name}\" уже существует."
-                : message);
-            return true;
+            dgvWeapons.SelectionChanged += dgvWeapons_SelectionChanged;
+            dgvArmors.SelectionChanged += dgvArmors_SelectionChanged;
+            dgvRifles.SelectionChanged += dgvRifles_SelectionChanged;
+            dgvMagics.SelectionChanged += dgvMagics_SelectionChanged;
+            dgvSpells.SelectionChanged += dgvSpells_SelectionChanged;
+            
+            btnWeaponAdd.Click += btnWeaponAdd_Click;
+            btnWeaponUpdate.Click += btnWeaponUpdate_Click;
+            btnWeaponDelete.Click += btnWeaponDelete_Click;
+            btnRefreshWeapon.Click += btnRefresh_Click;
+            btnEquipWeapon.Click += btnEquip_Click;
+            btnBuyWeapon.Click += btnBuy_Click;
+            btnSellWeapon.Click += btnSell_Click;
+            
+            btnArmorAdd.Click += btnArmorAdd_Click;
+            btnArmorUpdate.Click += btnArmorUpdate_Click;
+            btnArmorDelete.Click += btnArmorDelete_Click;
+            btnRefreshArmor.Click += btnRefresh_Click;
+            btnEquipArmor.Click += btnEquip_Click;
+            btnBuyArmor.Click += btnBuy_Click;
+            btnSellArmor.Click += btnSell_Click;
+            
+            btnRifleAdd.Click += btnRifleAdd_Click;
+            btnRifleUpdate.Click += btnRifleUpdate_Click;
+            btnRifleDelete.Click += btnRifleDelete_Click;
+            btnRefreshRifle.Click += btnRefresh_Click;
+            btnRifleShoot.Click += btnRifleShoot_Click;
+            btnRifleReload.Click += btnRifleReload_Click;
+            btnEquipRifle.Click += btnEquip_Click;
+            btnBuyRifle.Click += btnBuy_Click;
+            btnSellRifle.Click += btnSell_Click;
+            
+            btnMagicAdd.Click += btnMagicAdd_Click;
+            btnMagicUpdate.Click += btnMagicUpdate_Click;
+            btnMagicDelete.Click += btnMagicDelete_Click;
+            btnRefreshMagic.Click += btnRefresh_Click;
+            btnLearnSpell.Click += btnLearnSpell_Click;
+            btnDeleteSpell.Click += btnDeleteSpell_Click;
+            btnCastSpell.Click += btnCastSpell_Click;
+            btnEquipMagic.Click += btnEquip_Click;
+            btnBuyMagic.Click += btnBuy_Click;
+            btnSellMagic.Click += btnSell_Click;
         }
 
-        private static int GetSelectedId(DataGridView dgv)
+        private void LoadAllTabs()
         {
-            if (dgv.CurrentRow == null) return -1;
-            var val = dgv.CurrentRow.Cells[0].Value;
-            return val == null ? -1 : Convert.ToInt32(val);
+            LoadWeapons();
+            LoadArmors();
+            LoadRifles();
+            LoadMagics();
         }
 
-        private static bool RequireSelection(DataGridView dgv, string hint = "Сначала выберите запись.")
+        private void LoadWeapons()
         {
-            if (GetSelectedId(dgv) >= 0) return false;
-            MessageBox.Show(hint);
-            return true;
+            dgvWeapons.Rows.Clear();
+            foreach (var w in DatabaseHelper.GetWeapons())
+            {
+                dgvWeapons.Rows.Add(w.Id, w.Name, w.Type, w.Damage, w.Price, w.Quantity);
+            }
         }
 
-        private static string GetTableName(int tabIndex) => tabIndex switch
+        private void LoadArmors()
         {
-            0 => "Weapons", 1 => "Armors", 2 => "Rifles", _ => "Magics"
-        };
+            dgvArmors.Rows.Clear();
+            foreach (var a in DatabaseHelper.GetArmors())
+            {
+                dgvArmors.Rows.Add(a.Id, a.Name, a.Type, a.Protection, a.Price, a.Quantity);
+            }
+        }
 
-        // Индекс колонки Quantity: Weapons=5, Armors=5, Rifles=6, Magics=4
-        private static int GetQtyColIndex(int tabIndex) => tabIndex == 2 ? 6 : (tabIndex == 3 ? 4 : 5);
-
-        private DataGridView GetCurrentDgv() => tabControl.SelectedIndex switch
+        private void LoadRifles()
         {
-            0 => dgvWeapons, 1 => dgvArmors, 2 => dgvRifles, _ => dgvMagics
-        };
+            dgvRifles.Rows.Clear();
+            foreach (var r in DatabaseHelper.GetRifles())
+            {
+                dgvRifles.Rows.Add(r.Id, r.Name, r.Type, r.MaxAmmo, r.Ammo, r.Price, r.Quantity);
+            }
+        }
 
-        private void RefreshCellInGrid(DataGridView dgv, int id, int colIndex, object value)
+        private void LoadMagics()
         {
-            foreach (DataGridViewRow row in dgv.Rows)
-                if (Convert.ToInt32(row.Cells[0].Value) == id)
+            dgvMagics.Rows.Clear();
+            foreach (var m in DatabaseHelper.GetMagics())
+            {
+                dgvMagics.Rows.Add(m.Id, m.Name, m.ManaCost, m.Price, m.Quantity);
+            }
+        }
+
+        private void LoadSpells()
+        {
+            dgvSpells.Rows.Clear();
+            if (selectedMagicId >= 0)
+            {
+                foreach (var s in DatabaseHelper.GetSpells(selectedMagicId))
                 {
-                    row.Cells[colIndex].Value = value;
-                    break;
+                    dgvSpells.Rows.Add(s.Id, s.SpellName);
                 }
+            }
         }
-
-        // ─── Очистка полей ────────────────────────────────────────────────────
 
         private void ClearWeaponFields()
         {
             selectedWeaponId = -1;
-            txtWeaponName.Clear(); txtWeaponType.Clear();
-            nudWeaponDamage.Value = 0; nudWeaponPrice.Value = 0;
+            txtWeaponName.Clear();
+            txtWeaponType.Clear();
+            nudWeaponDamage.Value = 0;
+            nudWeaponPrice.Value = 0;
         }
 
         private void ClearArmorFields()
         {
             selectedArmorId = -1;
-            txtArmorName.Clear(); txtArmorType.Clear();
-            nudArmorProtection.Value = 0; nudArmorPrice.Value = 0;
+            txtArmorName.Clear();
+            txtArmorType.Clear();
+            nudArmorProtection.Value = 0;
+            nudArmorPrice.Value = 0;
         }
 
         private void ClearRifleFields()
         {
             selectedRifleId = -1;
-            txtRifleName.Clear(); txtRifleType.Clear();
-            nudRifleMaxAmmo.Value = 0; nudRiflePrice.Value = 0;
+            txtRifleName.Clear();
+            txtRifleType.Clear();
+            nudRifleMaxAmmo.Value = 0;
+            nudRiflePrice.Value = 0;
         }
 
         private void ClearMagicFields()
         {
             selectedMagicId = -1;
             selectedSpellId = -1;
-            txtMagicName.Clear(); txtSpellName.Clear();
-            nudMagicMana.Value = 0; nudMagicPrice.Value = 0;
+            txtMagicName.Clear();
+            txtSpellName.Clear();
+            nudMagicMana.Value = 0;
+            nudMagicPrice.Value = 0;
         }
 
-        // ─── Загрузка данных ─────────────────────────────────────────────────────
-
-        private void LoadAllTabs() { LoadWeapons(); LoadArmors(); LoadRifles(); LoadMagics(); }
-
-        private void LoadWeapons()
+        private bool IsEmpty(string value, string fieldName)
         {
-            dgvWeapons.SelectionChanged -= dgvWeapons_SelectionChanged;
-            dgvWeapons.Rows.Clear();
-            foreach (var w in DatabaseHelper.GetWeapons())
-                dgvWeapons.Rows.Add(w.Id, w.Name, w.Type, w.Damage, w.Price, w.Quantity);
-            dgvWeapons.SelectionChanged += dgvWeapons_SelectionChanged;
+            if (!string.IsNullOrWhiteSpace(value)) return false;
+            MessageBox.Show($"Поле \"{fieldName}\" не может быть пустым.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return true;
         }
 
-        private void LoadArmors()
+        private bool WarnDuplicate(bool exists, string name, string message = "")
         {
-            dgvArmors.SelectionChanged -= dgvArmors_SelectionChanged;
-            dgvArmors.Rows.Clear();
-            foreach (var a in DatabaseHelper.GetArmors())
-                dgvArmors.Rows.Add(a.Id, a.Name, a.Type, a.Protection, a.Price, a.Quantity);
-            dgvArmors.SelectionChanged += dgvArmors_SelectionChanged;
+            if (!exists) return false;
+            MessageBox.Show(string.IsNullOrEmpty(message) ? $"Предмет с названием \"{name}\" уже существует." : message, 
+                "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return true;
         }
 
-        private void LoadRifles()
+        private int GetSelectedId(DataGridView dgv)
         {
-            dgvRifles.SelectionChanged -= dgvRifles_SelectionChanged;
-            dgvRifles.Rows.Clear();
-            foreach (var r in DatabaseHelper.GetRifles())
-                dgvRifles.Rows.Add(r.Id, r.Name, r.Type, r.MaxAmmo, r.Ammo, r.Price, r.Quantity);
-            dgvRifles.SelectionChanged += dgvRifles_SelectionChanged;
+            if (dgv.CurrentRow == null) return -1;
+            var val = dgv.CurrentRow.Cells[0].Value;
+            return val == null ? -1 : Convert.ToInt32(val);
         }
 
-        private void LoadMagics()
+        private bool RequireSelection(DataGridView dgv, string hint = "Сначала выберите запись.")
         {
-            dgvMagics.SelectionChanged -= dgvMagics_SelectionChanged;
-            dgvMagics.Rows.Clear();
-            foreach (var m in DatabaseHelper.GetMagics())
-                dgvMagics.Rows.Add(m.Id, m.Name, m.ManaCost, m.Price, m.Quantity);
-            dgvMagics.SelectionChanged += dgvMagics_SelectionChanged;
+            if (GetSelectedId(dgv) >= 0) return false;
+            MessageBox.Show(hint, "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return true;
         }
 
-        private void LoadSpells()
+        private string GetTableName(int tabIndex)
         {
-            dgvSpells.Rows.Clear();
-            int magicId = GetSelectedId(dgvMagics);
-            if (magicId < 0) return;
-            foreach (var s in DatabaseHelper.GetSpells(magicId))
-                dgvSpells.Rows.Add(s.Id, s.SpellName);
+            return tabIndex switch
+            {
+                0 => "Weapons",
+                1 => "Armors",
+                2 => "Rifles",
+                _ => "Magics"
+            };
         }
 
-        // ─── Выбор строки ────────────────────────────────────────────────────────
+        private int GetQtyColIndex(int tabIndex)
+        {
+            return tabIndex == 2 ? 6 : (tabIndex == 3 ? 4 : 5);
+        }
 
+        private DataGridView GetCurrentDgv()
+        {
+            return tabControl.SelectedIndex switch
+            {
+                0 => dgvWeapons,
+                1 => dgvArmors,
+                2 => dgvRifles,
+                _ => dgvMagics
+            };
+        }
+
+        private void RefreshCellInGrid(DataGridView dgv, int id, int colIndex, object value)
+        {
+            foreach (DataGridViewRow row in dgv.Rows)
+            {
+                if (Convert.ToInt32(row.Cells[0].Value) == id)
+                {
+                    row.Cells[colIndex].Value = value;
+                    break;
+                }
+            }
+        }
+
+        // Event handlers
         private void dgvWeapons_SelectionChanged(object? sender, EventArgs e)
         {
-            if (dgvWeapons.CurrentRow == null) return;
-            selectedWeaponId = Convert.ToInt32(dgvWeapons.CurrentRow.Cells[0].Value);
+            if (dgvWeapons.CurrentRow != null)
+                selectedWeaponId = Convert.ToInt32(dgvWeapons.CurrentRow.Cells[0].Value);
         }
 
         private void dgvArmors_SelectionChanged(object? sender, EventArgs e)
         {
-            if (dgvArmors.CurrentRow == null) return;
-            selectedArmorId = Convert.ToInt32(dgvArmors.CurrentRow.Cells[0].Value);
+            if (dgvArmors.CurrentRow != null)
+                selectedArmorId = Convert.ToInt32(dgvArmors.CurrentRow.Cells[0].Value);
         }
 
         private void dgvRifles_SelectionChanged(object? sender, EventArgs e)
         {
-            if (dgvRifles.CurrentRow == null) return;
-            selectedRifleId = Convert.ToInt32(dgvRifles.CurrentRow.Cells[0].Value);
+            if (dgvRifles.CurrentRow != null)
+                selectedRifleId = Convert.ToInt32(dgvRifles.CurrentRow.Cells[0].Value);
         }
 
         private void dgvMagics_SelectionChanged(object? sender, EventArgs e)
         {
-            if (dgvMagics.CurrentRow == null) return;
-            selectedMagicId = Convert.ToInt32(dgvMagics.CurrentRow.Cells[0].Value);
-            LoadSpells();
+            if (dgvMagics.CurrentRow != null)
+            {
+                selectedMagicId = Convert.ToInt32(dgvMagics.CurrentRow.Cells[0].Value);
+                LoadSpells();
+            }
         }
 
         private void dgvSpells_SelectionChanged(object? sender, EventArgs e)
         {
-            if (dgvSpells.CurrentRow == null) return;
-            selectedSpellId = Convert.ToInt32(dgvSpells.CurrentRow.Cells[0].Value);
+            if (dgvSpells.CurrentRow != null)
+                selectedSpellId = Convert.ToInt32(dgvSpells.CurrentRow.Cells[0].Value);
         }
 
-        private void btnRefresh_Click(object sender, EventArgs e)
+        private void btnRefresh_Click(object? sender, EventArgs e)
         {
             LoadAllTabs();
             LoadSpells();
         }
 
-        // ─── CRUD: Weapons ───────────────────────────────────────────────────────
-
-        private void btnWeaponAdd_Click(object sender, EventArgs e)
+        // Weapons CRUD
+        private void btnWeaponAdd_Click(object? sender, EventArgs e)
         {
             string name = txtWeaponName.Text.Trim();
             string type = txtWeaponType.Text.Trim();
-            int damage  = (int)nudWeaponDamage.Value;
-            int price   = (int)nudWeaponPrice.Value;
+            int damage = (int)nudWeaponDamage.Value;
+            int price = (int)nudWeaponPrice.Value;
 
             Weapon w;
             if (string.IsNullOrEmpty(name) && string.IsNullOrEmpty(type) && damage == 0)
@@ -216,9 +344,10 @@ namespace Lab2
             w.setPrice(price);
             DatabaseHelper.AddWeapon(w);
             LoadWeapons();
+            ClearWeaponFields();
         }
 
-        private void btnWeaponUpdate_Click(object sender, EventArgs e)
+        private void btnWeaponUpdate_Click(object? sender, EventArgs e)
         {
             if (RequireSelection(dgvWeapons)) return;
             int id = GetSelectedId(dgvWeapons);
@@ -231,24 +360,28 @@ namespace Lab2
             w.setPrice((int)nudWeaponPrice.Value);
             DatabaseHelper.UpdateWeapon(id, w, qty);
             LoadWeapons();
+            ClearWeaponFields();
         }
 
-        private void btnWeaponDelete_Click(object sender, EventArgs e)
+        private void btnWeaponDelete_Click(object? sender, EventArgs e)
         {
             if (RequireSelection(dgvWeapons)) return;
-            DatabaseHelper.DeleteWeapon(GetSelectedId(dgvWeapons));
-            ClearWeaponFields();
-            LoadWeapons();
+            if (MessageBox.Show("Удалить выбранное оружие?", "Подтверждение", 
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                DatabaseHelper.DeleteWeapon(GetSelectedId(dgvWeapons));
+                ClearWeaponFields();
+                LoadWeapons();
+            }
         }
 
-        // ─── CRUD: Armors ────────────────────────────────────────────────────────
-
-        private void btnArmorAdd_Click(object sender, EventArgs e)
+        // Armors CRUD
+        private void btnArmorAdd_Click(object? sender, EventArgs e)
         {
             string name = txtArmorName.Text.Trim();
             string type = txtArmorType.Text.Trim();
             int protection = (int)nudArmorProtection.Value;
-            int price      = (int)nudArmorPrice.Value;
+            int price = (int)nudArmorPrice.Value;
 
             Armor a;
             if (string.IsNullOrEmpty(name) && string.IsNullOrEmpty(type) && protection == 0)
@@ -265,9 +398,10 @@ namespace Lab2
             a.setPrice(price);
             DatabaseHelper.AddArmor(a);
             LoadArmors();
+            ClearArmorFields();
         }
 
-        private void btnArmorUpdate_Click(object sender, EventArgs e)
+        private void btnArmorUpdate_Click(object? sender, EventArgs e)
         {
             if (RequireSelection(dgvArmors)) return;
             int id = GetSelectedId(dgvArmors);
@@ -280,24 +414,28 @@ namespace Lab2
             a.setPrice((int)nudArmorPrice.Value);
             DatabaseHelper.UpdateArmor(id, a, qty);
             LoadArmors();
+            ClearArmorFields();
         }
 
-        private void btnArmorDelete_Click(object sender, EventArgs e)
+        private void btnArmorDelete_Click(object? sender, EventArgs e)
         {
             if (RequireSelection(dgvArmors)) return;
-            DatabaseHelper.DeleteArmor(GetSelectedId(dgvArmors));
-            ClearArmorFields();
-            LoadArmors();
+            if (MessageBox.Show("Удалить выбранную броню?", "Подтверждение", 
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                DatabaseHelper.DeleteArmor(GetSelectedId(dgvArmors));
+                ClearArmorFields();
+                LoadArmors();
+            }
         }
 
-        // ─── CRUD: Rifles ────────────────────────────────────────────────────────
-
-        private void btnRifleAdd_Click(object sender, EventArgs e)
+        // Rifles CRUD
+        private void btnRifleAdd_Click(object? sender, EventArgs e)
         {
             string name = txtRifleName.Text.Trim();
             string type = txtRifleType.Text.Trim();
             int maxAmmo = (int)nudRifleMaxAmmo.Value;
-            int price   = (int)nudRiflePrice.Value;
+            int price = (int)nudRiflePrice.Value;
 
             Rifles r;
             if (string.IsNullOrEmpty(name) && string.IsNullOrEmpty(type) && maxAmmo == 0)
@@ -314,9 +452,10 @@ namespace Lab2
             r.setPrice(price);
             DatabaseHelper.AddRifle(r);
             LoadRifles();
+            ClearRifleFields();
         }
 
-        private void btnRifleUpdate_Click(object sender, EventArgs e)
+        private void btnRifleUpdate_Click(object? sender, EventArgs e)
         {
             if (RequireSelection(dgvRifles)) return;
             int id = GetSelectedId(dgvRifles);
@@ -329,107 +468,22 @@ namespace Lab2
             r.setPrice((int)nudRiflePrice.Value);
             DatabaseHelper.UpdateRifle(id, r, qty);
             LoadRifles();
+            ClearRifleFields();
         }
 
-        private void btnRifleDelete_Click(object sender, EventArgs e)
+        private void btnRifleDelete_Click(object? sender, EventArgs e)
         {
             if (RequireSelection(dgvRifles)) return;
-            DatabaseHelper.DeleteRifle(GetSelectedId(dgvRifles));
-            ClearRifleFields();
-            LoadRifles();
-        }
-
-        // ─── CRUD: Magics ────────────────────────────────────────────────────────
-
-        private void btnMagicAdd_Click(object sender, EventArgs e)
-        {
-            string name  = txtMagicName.Text.Trim();
-            int manaCost = (int)nudMagicMana.Value;
-            int price    = (int)nudMagicPrice.Value;
-
-            Magic m;
-            if (string.IsNullOrEmpty(name) && manaCost == 0)
-                m = new Magic();
-            else if (!string.IsNullOrEmpty(name) && manaCost == 0)
-                m = new Magic(name);
-            else
+            if (MessageBox.Show("Удалить выбранную винтовку?", "Подтверждение", 
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                if (IsEmpty(name, "Название")) return;
-                if (WarnDuplicate(DatabaseHelper.MagicExists(name), name)) return;
-                m = new Magic(name, manaCost);
+                DatabaseHelper.DeleteRifle(GetSelectedId(dgvRifles));
+                ClearRifleFields();
+                LoadRifles();
             }
-            m.setPrice(price);
-            DatabaseHelper.AddMagic(m);
-            LoadMagics();
         }
 
-        private void btnMagicUpdate_Click(object sender, EventArgs e)
-        {
-            if (RequireSelection(dgvMagics)) return;
-            int id = GetSelectedId(dgvMagics);
-            string name = txtMagicName.Text.Trim();
-            if (IsEmpty(name, "Название")) return;
-            if (WarnDuplicate(DatabaseHelper.MagicExists(name, id), name)) return;
-            int qty = DatabaseHelper.GetQuantity("Magics", id);
-            var m = new Magic(name, (int)nudMagicMana.Value);
-            m.setPrice((int)nudMagicPrice.Value);
-            DatabaseHelper.UpdateMagic(id, m, qty);
-            LoadMagics();
-        }
-
-        private void btnMagicDelete_Click(object sender, EventArgs e)
-        {
-            if (RequireSelection(dgvMagics)) return;
-            DatabaseHelper.DeleteMagic(GetSelectedId(dgvMagics));
-            ClearMagicFields();
-            LoadMagics();
-            LoadSpells();
-        }
-
-        // ─── Заклинания ──────────────────────────────────────────────────────────
-
-        private void btnLearnSpell_Click(object sender, EventArgs e)
-        {
-            if (RequireSelection(dgvMagics, "Сначала выберите магическое оружие.")) return;
-            string spell = txtSpellName.Text.Trim();
-            if (IsEmpty(spell, "Заклинание")) return;
-            int magicId = GetSelectedId(dgvMagics);
-            if (WarnDuplicate(DatabaseHelper.SpellExistsForMagic(magicId, spell), spell, $"Заклинание \"{spell}\" уже изучено для этого оружия.")) return;
-
-            var m = new Magic(txtMagicName.Text, (int)nudMagicMana.Value);
-            m.learnSpell(spell);
-            DatabaseHelper.AddSpell(magicId, spell);
-            LoadSpells();
-        }
-
-        private void btnDeleteSpell_Click(object sender, EventArgs e)
-        {
-            if (RequireSelection(dgvSpells, "Выберите заклинание для удаления.")) return;
-            DatabaseHelper.DeleteSpell(GetSelectedId(dgvSpells));
-            selectedSpellId = -1;
-            LoadSpells();
-        }
-
-        // ─── Методы классов ──────────────────────────────────────────────────────
-
-        private void btnCastSpell_Click(object sender, EventArgs e)
-        {
-            if (RequireSelection(dgvMagics, "Сначала выберите магическое оружие.")) return;
-            string spell = txtSpellName.Text.Trim();
-            if (IsEmpty(spell, "Заклинание")) return;
-            int magicId = GetSelectedId(dgvMagics);
-            if (!DatabaseHelper.SpellExistsForMagic(magicId, spell))
-            {
-                MessageBox.Show($"Заклинание \"{spell}\" не изучено для этого оружия!");
-                return;
-            }
-            var m = new Magic(txtMagicName.Text, (int)nudMagicMana.Value);
-            m.learnSpell(spell);
-            m.castSpell(spell);
-            MessageBox.Show($"Заклинание \"{spell}\" применено! Стоимость маны: {m.getManaCost()}");
-        }
-
-        private void btnRifleShoot_Click(object sender, EventArgs e)
+        private void btnRifleShoot_Click(object? sender, EventArgs e)
         {
             if (RequireSelection(dgvRifles, "Сначала выберите винтовку.")) return;
             int id = GetSelectedId(dgvRifles);
@@ -445,15 +499,17 @@ namespace Lab2
                 rifle.shoot();
                 DatabaseHelper.UpdateRifleAmmo(id, rifle.getAmmo());
                 RefreshCellInGrid(dgvRifles, id, 4, rifle.getAmmo());
-                MessageBox.Show($"{rifle.getName()}: выстрел. Осталось патронов: {rifle.getAmmo()}");
+                MessageBox.Show($"{rifle.getName()}: выстрел. Осталось патронов: {rifle.getAmmo()}", 
+                    "Выстрел", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
-                MessageBox.Show($"{rifle.getName()}: нет патронов. Перезарядите.");
+                MessageBox.Show($"{rifle.getName()}: нет патронов. Перезарядите.", 
+                    "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
-        private void btnRifleReload_Click(object sender, EventArgs e)
+        private void btnRifleReload_Click(object? sender, EventArgs e)
         {
             if (RequireSelection(dgvRifles, "Сначала выберите винтовку.")) return;
             int id = GetSelectedId(dgvRifles);
@@ -464,44 +520,151 @@ namespace Lab2
             rifle.reload();
             DatabaseHelper.UpdateRifleAmmo(id, rifle.getAmmo());
             RefreshCellInGrid(dgvRifles, id, 4, rifle.getAmmo());
-            MessageBox.Show($"{rifle.getName()} перезаряжено. Патроны: {rifle.getAmmo()}/{rifle.getMaxAmmo()}");
+            MessageBox.Show($"{rifle.getName()} перезаряжено. Патроны: {rifle.getAmmo()}/{rifle.getMaxAmmo()}", 
+                "Перезарядка", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void btnEquip_Click(object sender, EventArgs e)
+        // Magics CRUD
+        private void btnMagicAdd_Click(object? sender, EventArgs e)
+        {
+            string name = txtMagicName.Text.Trim();
+            int manaCost = (int)nudMagicMana.Value;
+            int price = (int)nudMagicPrice.Value;
+
+            Magic m;
+            if (string.IsNullOrEmpty(name) && manaCost == 0)
+                m = new Magic();
+            else if (!string.IsNullOrEmpty(name) && manaCost == 0)
+                m = new Magic(name);
+            else
+            {
+                if (IsEmpty(name, "Название")) return;
+                if (WarnDuplicate(DatabaseHelper.MagicExists(name), name)) return;
+                m = new Magic(name, manaCost);
+            }
+            m.setPrice(price);
+            DatabaseHelper.AddMagic(m);
+            LoadMagics();
+            ClearMagicFields();
+        }
+
+        private void btnMagicUpdate_Click(object? sender, EventArgs e)
+        {
+            if (RequireSelection(dgvMagics)) return;
+            int id = GetSelectedId(dgvMagics);
+            string name = txtMagicName.Text.Trim();
+            if (IsEmpty(name, "Название")) return;
+            if (WarnDuplicate(DatabaseHelper.MagicExists(name, id), name)) return;
+            int qty = DatabaseHelper.GetQuantity("Magics", id);
+            var m = new Magic(name, (int)nudMagicMana.Value);
+            m.setPrice((int)nudMagicPrice.Value);
+            DatabaseHelper.UpdateMagic(id, m, qty);
+            LoadMagics();
+            ClearMagicFields();
+        }
+
+        private void btnMagicDelete_Click(object? sender, EventArgs e)
+        {
+            if (RequireSelection(dgvMagics)) return;
+            if (MessageBox.Show("Удалить выбранное магическое оружие?", "Подтверждение", 
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                DatabaseHelper.DeleteMagic(GetSelectedId(dgvMagics));
+                ClearMagicFields();
+                LoadMagics();
+                LoadSpells();
+            }
+        }
+
+        // Spells management
+        private void btnLearnSpell_Click(object? sender, EventArgs e)
+        {
+            if (RequireSelection(dgvMagics, "Сначала выберите магическое оружие.")) return;
+            string spell = txtSpellName.Text.Trim();
+            if (IsEmpty(spell, "Заклинание")) return;
+            int magicId = GetSelectedId(dgvMagics);
+            if (WarnDuplicate(DatabaseHelper.SpellExistsForMagic(magicId, spell), spell, 
+                $"Заклинание \"{spell}\" уже изучено для этого оружия.")) return;
+
+            DatabaseHelper.AddSpell(magicId, spell);
+            LoadSpells();
+            txtSpellName.Clear();
+            MessageBox.Show($"Заклинание \"{spell}\" изучено!", "Успех", 
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btnDeleteSpell_Click(object? sender, EventArgs e)
+        {
+            if (RequireSelection(dgvSpells, "Выберите заклинание для удаления.")) return;
+            if (MessageBox.Show("Удалить выбранное заклинание?", "Подтверждение", 
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                DatabaseHelper.DeleteSpell(GetSelectedId(dgvSpells));
+                selectedSpellId = -1;
+                LoadSpells();
+            }
+        }
+
+        private void btnCastSpell_Click(object? sender, EventArgs e)
+        {
+            if (RequireSelection(dgvMagics, "Сначала выберите магическое оружие.")) return;
+            string spell = txtSpellName.Text.Trim();
+            if (IsEmpty(spell, "Заклинание")) return;
+            int magicId = GetSelectedId(dgvMagics);
+            if (!DatabaseHelper.SpellExistsForMagic(magicId, spell))
+            {
+                MessageBox.Show($"Заклинание \"{spell}\" не изучено для этого оружия!", 
+                    "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            
+            var magicData = DatabaseHelper.GetMagics().FirstOrDefault(m => m.Id == magicId);
+            MessageBox.Show($"Заклинание \"{spell}\" применено! Стоимость маны: {magicData.ManaCost}", 
+                "Применение заклинания", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        // Common actions
+        private void btnEquip_Click(object? sender, EventArgs e)
         {
             var dgv = GetCurrentDgv();
             if (RequireSelection(dgv)) return;
             string name = dgv.CurrentRow!.Cells[1].Value?.ToString() ?? "";
-            MessageBox.Show($"Экипирован \"{name}\"");
+            MessageBox.Show($"Экипирован \"{name}\"", "Экипировка", 
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void btnBuy_Click(object sender, EventArgs e)
+        private void btnBuy_Click(object? sender, EventArgs e)
         {
             var dgv = GetCurrentDgv();
             if (RequireSelection(dgv)) return;
             int id = GetSelectedId(dgv);
             string table = GetTableName(tabControl.SelectedIndex);
-            string name  = dgv.CurrentRow!.Cells[1].Value?.ToString() ?? "";
-            int priceCol = tabControl.SelectedIndex == 2 ? 5 : 4;
-            if (tabControl.SelectedIndex == 3) priceCol = 3;
+            string name = dgv.CurrentRow!.Cells[1].Value?.ToString() ?? "";
+            int priceCol = tabControl.SelectedIndex == 2 ? 5 : (tabControl.SelectedIndex == 3 ? 3 : 4);
             int price = Convert.ToInt32(dgv.CurrentRow!.Cells[priceCol].Value);
 
             DatabaseHelper.UpdateQuantity(table, id, 1);
             int newQty = DatabaseHelper.GetQuantity(table, id);
             RefreshCellInGrid(dgv, id, GetQtyColIndex(tabControl.SelectedIndex), newQty);
-            MessageBox.Show($"Куплен \"{name}\" за {price}. Кол-во: {newQty}");
+            MessageBox.Show($"Куплен \"{name}\" за {price}. Кол-во: {newQty}", "Покупка", 
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void btnSell_Click(object sender, EventArgs e)
+        private void btnSell_Click(object? sender, EventArgs e)
         {
             var dgv = GetCurrentDgv();
             if (RequireSelection(dgv)) return;
             int id = GetSelectedId(dgv);
             string table = GetTableName(tabControl.SelectedIndex);
-            string name  = dgv.CurrentRow!.Cells[1].Value?.ToString() ?? "";
+            string name = dgv.CurrentRow!.Cells[1].Value?.ToString() ?? "";
 
             int currentQty = DatabaseHelper.GetQuantity(table, id);
-            if (currentQty <= 0) { MessageBox.Show("Нет предметов для продажи."); return; }
+            if (currentQty <= 0)
+            {
+                MessageBox.Show("Нет предметов для продажи.", "Ошибка", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             int sellPrice = SellPriceDialog.Show(name);
             if (sellPrice < 0) return;
@@ -509,7 +672,8 @@ namespace Lab2
             DatabaseHelper.UpdateQuantity(table, id, -1);
             int newQty = DatabaseHelper.GetQuantity(table, id);
             RefreshCellInGrid(dgv, id, GetQtyColIndex(tabControl.SelectedIndex), newQty);
-            MessageBox.Show($"Продан \"{name}\" за {sellPrice}. Осталось: {newQty}");
+            MessageBox.Show($"Продан \"{name}\" за {sellPrice}. Осталось: {newQty}", "Продажа", 
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }

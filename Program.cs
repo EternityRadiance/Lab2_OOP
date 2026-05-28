@@ -1,10 +1,12 @@
+using System;
+using System.Windows.Forms;
+
 namespace Lab2
 {
-    class Program
+    internal static class Program
     {
         [STAThread]
-
-        static void Main(string[] args)
+        static void Main()
         {
             ApplicationConfiguration.Initialize();
             Application.Run(new Form1());
